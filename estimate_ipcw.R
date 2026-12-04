@@ -4,7 +4,7 @@
 # Estimate inverse probability of censoring weights
 #
 # Date created: 20261203
-# Last modified: 20261203
+# Last modified: 20261204
 # John M Sahrmann
 
 
@@ -35,13 +35,11 @@ varying_var_generators <- list(
   unctrl_dm = \(n, end_fu) gen_time_varying_series(n = n, end_fu = end_fu, mean = 0.4)
 )
 event_generators <- list(
-  death = \(n, end_fu) gen_exp_series(n = n, end_fu = end_fu, S1 = 0.7, t1 = 60),
   disenrol = \(n, end_fu) gen_unif_series(n = n, end_fu = end_fu, S1 = 0.6, t1 = 60),
   hlth_stus = \(n, end_fu) gen_exp_series(n = n, end_fu = end_fu, S1 = 0.80, t1 = 60),
   nonadher_prota = \(n, end_fu) gen_weib2_series(n = n, end_fu = end_fu, S1 = 0.25, t1 = 12, S2 = 0.05, t2 = 60),
   nonadher_protb = \(n, end_fu) gen_weib2_series(n = n, end_fu = end_fu, S1 = 0.75, t1 = 12, S2 = 0.50, t2 = 60),
-  nonadher_protc = \(n, end_fu) gen_weib2_series(n = n, end_fu = end_fu, S1 = 0.95, t1 = 12, S2 = 0.90, t2 = 60),
-  ami = \(n, end_fu) gen_weib2_series(n = n, end_fu = end_fu, S1 = 0.90, t1 = 12, S2 = 0.83, t2 = 60)
+  nonadher_protc = \(n, end_fu) gen_weib2_series(n = n, end_fu = end_fu, S1 = 0.95, t1 = 12, S2 = 0.90, t2 = 60)
 )
 
 set.seed(62494600)
@@ -54,6 +52,7 @@ sim_data <- simulate_data(
   end_fu = 60
 )
 sim_data
+
 
 # * IPC modeling
 
@@ -85,7 +84,6 @@ disenrol_marg_prob_data |>
   scale_y_continuous(limits = c(0, NA)) +
   xlab("Time") +
   ylab("Proportion disenrolled")
-
 
 # *** Spline preparation
 
@@ -173,7 +171,6 @@ hlthstus_marg_prob_data |>
   xlab("Time") +
   ylab("Proportion experiencing health status change")
 
-
 # *** Modeling
 
 hlthstus_form <- hlth_stus ~
@@ -249,7 +246,6 @@ prota_marg_prob_data |>
   scale_y_continuous(limits = c(0, NA)) +
   xlab("Time") +
   ylab("Proportion becoming nonadherent to protocol A")
-
 
 # *** Modeling
 
