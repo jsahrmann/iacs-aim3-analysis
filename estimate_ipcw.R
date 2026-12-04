@@ -12,7 +12,6 @@
 
 library(dplyr)
 library(ggplot2)
-library(patchwork)
 library(splines)
 
 source("./simulate_data.R")
@@ -35,7 +34,7 @@ varying_var_generators <- list(
   unctrl_dm = \(n, end_fu) gen_time_varying_series(n = n, end_fu = end_fu, mean = 0.4)
 )
 event_generators <- list(
-  disenrol = \(n, end_fu) gen_unif_series(n = n, end_fu = end_fu, S1 = 0.6, t1 = 60),
+  disenrol = \(n, end_fu) gen_unif_series(n = n, end_fu = end_fu, S1 = 0.60, t1 = 60),
   hlth_stus = \(n, end_fu) gen_exp_series(n = n, end_fu = end_fu, S1 = 0.80, t1 = 60),
   nonadher_prota = \(n, end_fu) gen_weib2_series(n = n, end_fu = end_fu, S1 = 0.25, t1 = 12, S2 = 0.05, t2 = 60),
   nonadher_protb = \(n, end_fu) gen_weib2_series(n = n, end_fu = end_fu, S1 = 0.75, t1 = 12, S2 = 0.50, t2 = 60),
@@ -89,17 +88,20 @@ disenrol_marg_prob_data |>
 
 # Per `?splines::bs()`, "one can specify `df` rather than `knots`;
 # `bs()` then chooses `df` - `degree` (minus one if there is an
-# intercept) knots at suitable quantiles of `x`".  Thus, `df` = 7 and
-# `degree` = 3 produces four internal knots.
-disenrol_time_spline_matrix <- bs(disenrol_data$time, df = 7, degree = 3, intercept = FALSE)
+# intercept) knots at suitable quantiles of `x`".  Thus, `df` = 5 and
+# `degree` = 3 produces two internal knots, plus the two boundary
+# knots giving four knots in total.
+disenrol_time_spline_matrix <- bs(disenrol_data$time, df = 5, degree = 3, intercept = FALSE)
+attr(disenrol_time_spline_matrix, "Boundary.knots")
+#> [1]  1 60
 attr(disenrol_time_spline_matrix, "knots")
-#> [1] 10 21 33 46
+#> [1] 17 37
 
 # *** Modeling
 
 disenrol_form <- disenrol ~
-  bs(age, df = 7) + sex + urban + region +
-  bs(time, df = 7) + bs(kim, df = 7) + htn + obese + copd + ulcer + unctrl_dm
+  bs(age, df = 5) + sex + urban + region +
+  bs(time, df = 5) + bs(kim, df = 5) + htn + obese + copd + ulcer + unctrl_dm
 disenrol_mod <- glm(disenrol_form, data = disenrol_data, family = binomial)
 
 disenrol_data <- disenrol_data |>
@@ -174,8 +176,8 @@ hlthstus_marg_prob_data |>
 # *** Modeling
 
 hlthstus_form <- hlth_stus ~
-  bs(age, df = 7) + sex + urban + region +
-  bs(time, df = 7) + bs(kim, df = 7) + htn + obese + copd + ulcer + unctrl_dm
+  bs(age, df = 5) + sex + urban + region +
+  bs(time, df = 5) + bs(kim, df = 5) + htn + obese + copd + ulcer + unctrl_dm
 hlthstus_mod <- glm(hlthstus_form, data = hlthstus_data, family = binomial)
 
 hlthstus_data <- hlthstus_data |>
@@ -250,8 +252,8 @@ prota_marg_prob_data |>
 # *** Modeling
 
 prota_form <- nonadher_prota ~
-  bs(age, df = 7) + sex + urban + region +
-  bs(time, df = 7) + bs(kim, df = 7) + htn + obese + copd + ulcer + unctrl_dm
+  bs(age, df = 5) + sex + urban + region +
+  bs(time, df = 5) + bs(kim, df = 5) + htn + obese + copd + ulcer + unctrl_dm
 prota_mod <- glm(prota_form, data = prota_data, family = binomial)
 
 prota_data <- prota_data |>
